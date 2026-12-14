@@ -1,0 +1,391 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hospital Multiverse</title>
+<meta name="claude:search" content="A playable hospital-building simulation game. The player gets 300 million naira to build a 20-bed hospital in Abuja, makes eight decisions about money, licensing, HMOs, staff and emergencies, and watches cash, occupancy, reputation, morale and compliance change month by month. At the end the player can branch from any decision to try another timeline and compare outcomes. It resembles a business tycoon or choose-your-own-adventure game.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f7faf9,#0c1615);--card:light-dark(#ffffff,#13211f);--ink:light-dark(#10201e,#e6f0ee);--soft:light-dark(#4f6662,#9db3af);--line:light-dark(#d9e5e2,#24403c);--teal:#0b5d5b;--teal2:light-dark(#dff0ed,#163a37);--hot:#ff5a3c;--good:light-dark(#1d8a4e,#4cc784);--warn:light-dark(#c27a00,#f0b43c);--bad:light-dark(#c93a2a,#ff7a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Sora,Inter,sans-serif;line-height:1.1;margin:0}
+button{font:inherit;cursor:pointer}
+button:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+.wrap{max-width:1100px;margin:0 auto;padding:0 16px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+header{background:var(--teal);color:#fff;padding:22px 0 18px}
+header .wrap{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:end;justify-content:space-between}
+header h1{font-size:clamp(32px,6vw,48px)}
+header p{margin:6px 0 0;color:#cfe7e3;max-width:60ch}
+.score{background:rgba(255,255,255,.12);border-radius:12px;padding:10px 14px;font-weight:600}
+.score b{font-family:Sora;font-size:22px;color:#fff}
+</style>
+<header><div class="wrap">
+<div><h1>Hospital Multiverse</h1><p>Same ₦300 million. Your decisions. Play the year, then branch from any decision to see the other timeline.</p></div>
+<div class="score" id="score">Your timelines still open: <b>1 of 1</b></div>
+</div></header>
+<style>
+main{padding-block:20px 8px}
+.game{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:20px;align-items:start}
+@media(max-width:820px){.game{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}
+#pic svg{width:100%;height:auto;display:block;border-radius:12px}
+.top{display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap;margin:14px 0 6px}
+.month{color:var(--soft);font-weight:600}
+.cash{font-family:Sora;font-size:34px;font-weight:700}
+.cash small{font:500 13px Inter;color:var(--soft);display:block}
+.meters{display:grid;gap:10px;margin-top:10px}
+.m label{display:flex;justify-content:space-between;font-size:14px;color:var(--soft)}
+.m label b{color:var(--ink)}
+.bar{height:10px;border-radius:6px;background:var(--teal2);overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;transition:width .5s}
+.owed{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--soft);margin-top:12px}
+.owed b{color:var(--ink)}
+</style>
+<main class="wrap">
+<div class="game">
+<section class="panel" aria-label="Your hospital">
+<div id="pic"></div>
+<div class="top"><span class="month" id="month">Month 0 of 12</span><span class="month" id="tl">Timeline A</span></div>
+<div class="cash" id="cash"><small>Cash in the bank</small>₦300.0m</div>
+<div class="meters" id="meters"></div>
+<div class="owed" id="owed"></div>
+</section>
+<style>
+.card .ep{font-size:13px;font-weight:600;color:var(--hot)}
+.card h2{font-size:clamp(24px,4vw,32px);margin:4px 0 8px}
+.card p{margin:0 0 14px;max-width:62ch}
+.event{background:var(--teal2);border-left:4px solid var(--hot);border-radius:10px;padding:12px 14px;margin:0 0 14px}
+.event b{display:block;font-family:Sora}
+.opts{display:grid;gap:10px}
+.opt{text-align:left;background:var(--bg);color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:12px 14px;min-height:44px}
+.opt:hover{border-color:var(--teal)}
+.opt b{display:block;font-size:16px}
+.opt span{display:block;font-size:14px;color:var(--soft)}
+.opt em{display:inline-block;margin-top:6px;font-style:normal;font-size:12.5px;font-weight:600;color:var(--teal);background:var(--teal2);border-radius:20px;padding:1px 9px}
+:root[data-theme=dark] .opt em,.opt em{color:light-dark(var(--teal),#8fd8cf)}
+.go{background:var(--hot);color:#fff;border:0;border-radius:12px;padding:12px 18px;font-weight:600;min-height:44px}
+.ghost{background:none;color:var(--ink);border:2px solid var(--line);border-radius:12px;padding:10px 16px;font-weight:600;min-height:44px}
+.log{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px}
+.log li{font-size:14px;padding:8px 10px;border-radius:8px;background:var(--bg);border:1px solid var(--line)}
+.log li.note{border-color:var(--hot)}
+.verdict{font-family:Sora;font-size:clamp(28px,5vw,40px);font-weight:700;margin:4px 0}
+.k-profit{color:var(--good)}.k-even{color:var(--teal)}.k-loss{color:var(--warn)}.k-closed{color:var(--bad)}
+:root .k-even{color:light-dark(var(--teal),#8fd8cf)}
+.path{list-style:none;padding:0;margin:8px 0 14px;display:grid;gap:8px}
+.path li{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;padding:8px 10px;border:1px solid var(--line);border-radius:10px;background:var(--bg);font-size:14px}
+.path li span b{display:block;font-size:12.5px;color:var(--soft);font-weight:600}
+.path button{font-size:13.5px;padding:6px 12px;min-height:40px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+</style>
+<section class="panel card" id="card" aria-live="polite"></section>
+</div>
+</main>
+<style>
+.multi{padding-block:8px 20px}
+.multi h2,.cast h2{font-size:clamp(22px,3.5vw,30px);margin:18px 0 6px}
+.multi p,.cast p{color:var(--soft);margin:0 0 12px;max-width:70ch}
+.tls{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.tl{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.tl.cur{border:2px solid var(--hot)}
+.tl h3{font-size:18px}
+.tl .v{font-weight:600;margin:2px 0 6px}
+.tl small{color:var(--soft);display:block;font-size:13px}
+.spark{display:flex;align-items:end;gap:2px;height:36px;margin-top:8px}
+.spark i{flex:1;border-radius:2px 2px 0 0;background:var(--teal);min-height:2px}
+.spark i.neg{background:var(--bad)}
+</style>
+<section class="multi wrap" aria-label="Your multiverse">
+<h2>Your multiverse</h2>
+<p>Every timeline you play stays here. Finish a year, then branch from any decision to test the other road. The bars show cash at the end of each month.</p>
+<div class="tls" id="tls"></div>
+</section>
+<style>
+.cast table{width:100%;border-collapse:collapse;background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;font-size:14.5px}
+.cast th,.cast td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);vertical-align:top}
+.cast th{font-size:13px;color:var(--soft);font-weight:600}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
+footer{border-top:1px solid var(--line);margin-top:24px;padding:16px 0 28px;color:var(--soft);font-size:13.5px}
+footer b{color:var(--ink)}
+</style>
+<section class="cast wrap" aria-label="Season 1 founders">
+<h2>How the Season 1 founders ended up</h2>
+<p>The twelve doctors from the video series, after one game year. Their stories are scripted. Your timeline runs on the game engine.</p>
+<table class="stack"><thead><tr><th>Founder</th><th>Their bet</th><th>Season 1 result</th></tr></thead><tbody id="cast"></tbody></table>
+</section>
+<footer><div class="wrap">
+<p>This is a simulation. Every number is a game number and every founder is invented. General information, not advice for your facility.</p>
+<p><b>OSAKWE, O. Anthony, MBBS (Lagos), PMP, PM Cert (UK)</b></p>
+</div></footer>
+<style>@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:calc(8em + 12px);text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--soft);font-size:12.5px}}</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>{
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const START={month:0,cash:300,occ:15,rep:50,morale:60,comp:60,beds:20,fixed:17,rate:0.056,hmo:0,lag:2,loss:0,queue:[],debt:0,interest:0,equip:60,brand:0,openAt:2,sealedUntil:-1,tempBeds:0,tempUntil:-1,profit:0,lowCash:0,lowOcc:0,closed:false,why:'',log:[]};
+const STEPS=[
+{id:'split',month:0,ep:1,title:'Split the ₦300 million',event:null,
+ text:'You have ₦300m to build a 20-bed hospital in a growing Abuja suburb. Bills start before patients do. How do you split it?',
+ opts:[
+  {k:'show',label:'Make a big first impression',sub:'₦140m building and lobby, ₦90m equipment, ₦50m launch and billboards, ₦20m in the bank',who:'Kunle',fx:s=>{s.cash=20;s.equip=85;s.rep=64;s.brand=10;s.fixed=18;s.occ=28}},
+  {k:'pinch',label:'Protect the cash cushion',sub:'₦60m building, ₦50m basic equipment, no branding, ₦190m in the bank',who:'Ngozi',fx:s=>{s.cash=190;s.equip=35;s.rep=40;s.fixed=13;s.morale=45;s.rate*=0.9}},
+  {k:'bal',label:'Balance it, keep six months back',sub:'₦90m building, ₦100m equipment, ₦10m launch, ₦100m in the bank',who:'Amaka',fx:s=>{s.cash=100;s.equip=75;s.rep=50;s.fixed=17}},
+  {k:'small',label:'Start as a 10-bed clinic',sub:'₦50m building, ₦60m equipment, ₦5m launch, ₦185m in the bank',who:'Musa',fx:s=>{s.cash=185;s.beds=10;s.equip=65;s.rep=50;s.fixed=8.5}}]},
+{id:'open',month:1,ep:2,title:'Open now or finish registration?',event:null,
+ text:'Your building is ready, but full facility registration is not. Every closed month costs you rent and salaries.',
+ opts:[
+  {k:'now',label:'Open now, sort the papers later',sub:'Revenue from month 2. Compliance stays low.',who:'Funmi',fx:s=>{s.openAt=2;s.comp=30}},
+  {k:'consult',label:'Pay a compliance consultant',sub:'₦6m. Open in month 3 with most papers in order.',who:'Amaka',fx:s=>{s.cash-=6;s.openAt=3;s.comp=75}},
+  {k:'wait',label:'Wait for full registration',sub:'Free, but you open in month 4.',who:'Tari',fx:s=>{s.openAt=4;s.comp=90}}]},
+{id:'hmo',month:3,ep:3,title:'Which HMOs do you accept?',event:null,
+ text:'Three HMOs want to list you. Two more are calling. HMO patients fill beds, but HMOs pay weeks or months later.',
+ opts:[
+  {k:'all',label:'Accept every HMO that calls',sub:'About 65% of income comes through HMOs. Some pay slowly, some deny claims.',who:'Ibrahim',fx:s=>{s.hmo=0.65;s.occ+=5;s.lag=3;s.loss=0.12}},
+  {k:'vet',label:'Accept three vetted HMOs',sub:'About 35% of income comes through HMOs.',who:'Amaka A',fx:s=>{s.hmo=0.35;s.loss=0.03}},
+  {k:'cash',label:'Stay cash-only for now',sub:'No HMO delays. Fewer patients, prices 10% higher.',who:'Amaka B',fx:s=>{s.hmo=0;s.rate*=1.1}}]},
+{id:'diesel',month:5,ep:4,title:'Diesel jumps and the grid fails',
+ event:{name:'Diesel and grid',text:'Diesel prices jump and grid power is down most days. Running costs rise by ₦2.5m a month.',fx:s=>{s.fixed+=2.5}},
+ text:'The generator now runs most of the day. What do you do about the new cost?',
+ opts:[
+  {k:'price',label:'Raise prices by 10%',sub:'More income per patient. Some patients complain.',who:'Segun',fx:s=>{s.rate*=1.1;s.rep-=6}},
+  {k:'solar',label:'Install solar and batteries',sub:'₦35m now. Running costs fall by ₦3.5m a month.',who:'Tari',fx:s=>{s.cash-=35;s.fixed-=3.5;s.solar=1}},
+  {k:'absorb',label:'Absorb it and hope prices fall',sub:'Nothing changes for patients. Your margin shrinks.',who:'Kunle',fx:s=>{}}]},
+{id:'delay',month:6,ep:5,title:'An HMO pays 90 days late',
+ event:{name:'HMO payment delay',text:'Your biggest HMO pushes payments back by a month. Money you counted on is not coming yet.',fx:s=>{s.lag+=1;s.queue.forEach(q=>q.due+=1)}},
+ text:'Salaries are due on Friday. How do you cover the gap?',
+ opts:[
+  {k:'od',label:'Take a ₦30m overdraft',sub:'Cash now. Interest of ₦1.2m a month, and you still owe the ₦30m.',who:'Ibrahim A',fx:s=>{s.cash+=30;s.debt+=30;s.interest+=1.2}},
+  {k:'drop',label:'Drop the slowest HMOs',sub:'Half your HMO income goes, and some patients with it.',who:'Ibrahim B',fx:s=>{s.hmo*=0.5;s.rep-=3;s.occ-=8}},
+  {k:'claims',label:'Hire a claims officer',sub:'₦0.6m a month. Cleaner claims, payments come a month faster.',who:'Amaka A',fx:s=>{s.fixed+=0.6;s.lag=Math.max(1,s.lag-1);s.queue.forEach(q=>q.due=Math.max(s.month+1,q.due-1));s.comp+=5}}]},
+{id:'japa',month:8,ep:6,title:'Senior nurses resign to go abroad',
+ event:{name:'Japa wave',text:'Three of your most experienced nurses hand in their notice. The rest are watching what you do.',fx:s=>{s.morale-=20}},
+ text:'Your night shifts are now thin. What do you do?',
+ opts:[
+  {k:'pay',label:'Raise pay for those who stay',sub:'Running costs rise by ₦2m a month. Morale recovers.',who:'Amaka',fx:s=>{s.fixed+=2;s.morale+=22}},
+  {k:'train',label:'Train junior nurses up',sub:'₦5m now. Slower recovery, some service dips.',who:'Musa',fx:s=>{s.cash-=5;s.morale+=10;s.rep-=4}},
+  {k:'locum',label:'Fill shifts with locums',sub:'Running costs rise by ₦3m a month. The team stays unsettled.',who:'Ngozi',fx:s=>{s.fixed+=3;s.morale+=6}}]},
+{id:'poach',month:9,ep:7,title:'A competitor wants your best doctor',
+ event:{name:'Star doctor poached',text:'A new hospital across town offers your most popular consultant a much bigger salary.',fx:s=>{}},
+ text:'Many patients come in asking for this doctor by name. What do you do?',
+ opts:[
+  {k:'counter',label:'Match the offer',sub:'₦8m retention bonus, then ₦1m more a month.',who:'Fatima',fx:s=>{s.cash-=8;s.fixed+=1}},
+  {k:'let',label:'Let them go and recruit',sub:'Some patients follow the doctor out.',who:'Partnership B',fx:s=>{s.rep-=8;s.occ-=10}},
+  {k:'team',label:'Build a team so nobody is irreplaceable',sub:'₦4m on protocols and training. A short dip, then a steadier hospital.',who:'Partnership A',fx:s=>{s.cash-=4;s.rep-=3;s.morale+=6}}]},
+{id:'flood',month:10,ep:8,title:'Flood and an outbreak, same month',
+ event:{name:'Flood and outbreak surge',text:'Heavy rain floods the road and your car park, causing ₦5m of damage. The same week, an outbreak fills the wards.',fx:s=>{s.cash-=5;s.occ+=12;s.morale-=10}},
+ text:'Patients are queueing outside. Staff are exhausted. Who runs the floor, and how?',
+ opts:[
+  {k:'surge',label:'Add temporary beds and staff',sub:'₦10m. Five extra beds for two months. Staff stretched but supported.',who:'Amaka A',fx:s=>{s.cash-=10;s.tempBeds=5;s.tempUntil=12;s.rep+=8;s.morale-=4}},
+  {k:'refer',label:'Refer extra patients elsewhere',sub:'Protects your team. Some patients feel turned away.',who:'Tari',fx:s=>{s.rep-=4;s.morale+=4}},
+  {k:'stretch',label:'Ask everyone to stretch',sub:'No extra cost. The team pays for it.',who:'Chidi',fx:s=>{s.morale-=14;s.rep+=3}}]}];
+const END=12;
+function monthStep(s){
+  s.month+=1;const m=s.month;
+  const open=m>=s.openAt&&m>s.sealedUntil;
+  const beds=s.beds+(m<=s.tempUntil?s.tempBeds:0);
+  const tgt=clamp(15+s.rep*0.55+s.hmo*35+s.brand+(s.equip-50)*0.1,5,95);
+  if(open)s.occ=clamp(s.occ+(tgt-s.occ)*0.35,0,100);
+  let rev=0;if(open){rev=beds*s.occ/100*30*s.rate+4*s.rep/50;}
+  const cost=(open?s.fixed:s.fixed*0.35)+s.interest+(m<=s.tempUntil&&s.tempBeds?1.5:0);
+  const direct=rev*(1-s.hmo);if(rev*s.hmo>0)s.queue.push({due:m+s.lag,amt:rev*s.hmo*(1-s.loss)});
+  let got=0;s.queue=s.queue.filter(q=>{if(q.due<=m){got+=q.amt;return false}return true});
+  s.cash+=direct+got-cost;s.profit+=rev*(1-s.hmo*s.loss)-cost;
+  s.morale=clamp(s.morale+(60-s.morale)*0.08-(s.occ>85?3:0),0,100);
+  s.rep=clamp(s.rep+(s.morale-50)*0.06+(s.equip-55)*0.03,0,100);
+  s.comp=clamp(s.comp,0,100);
+  s.lowCash=s.cash<0?s.lowCash+1:0;
+  s.lowOcc=open&&s.occ<25&&m>s.openAt+2?s.lowOcc+1:0;
+  s.log.push({m,cash:+s.cash.toFixed(1),occ:Math.round(s.occ),rev:+rev.toFixed(1),cost:+cost.toFixed(1)});
+  if(s.lowCash>=2)return close(s,'ran out of cash for two months running');
+  if(s.rep<20)return close(s,'lost the trust of patients and referrers');
+  if(s.morale<20)return close(s,'lost its staff in a mass resignation');
+  if(s.comp<30&&open)return close(s,'was sealed by regulators');
+  if(s.lowOcc>=3)return close(s,'could not fill enough beds');
+}
+function close(s,why){s.closed=true;s.why=why;s.closedAt=s.month}
+function inspection(s){ // start of month 2
+  if(s.month===1){ /* runs before month 2 */ }
+}
+function advance(s,toMonth){
+  while(!s.closed&&s.month<toMonth){
+    if(s.month===1&&!s.inspected){s.inspected=true;
+      if(s.openAt<=2&&s.comp<40){s.sealedUntil=3;s.cash-=10;s.rep-=15;s.comp=60;s.sealed=true;(s.notes=s.notes||[]).push('Month 2: surprise inspection. Papers incomplete, so the facility is sealed for two months and fined ₦10m.')}else{(s.notes=s.notes||[]).push(s.openAt<=2?'Month 2: surprise inspection. Your papers pass.':'Month 2: the registration inspection goes smoothly.')}}
+    monthStep(s);
+  }
+}
+function receivables(s){return s.queue.reduce((a,q)=>a+q.amt,0)}
+function verdict(s){
+  if(s.closed)return{k:'closed',label:'Closed in month '+s.closedAt};
+  const p=s.profit;
+  if(p>15)return{k:'profit',label:'Profit'};
+  if(p>=-15)return{k:'even',label:'Break-even'};
+  return{k:'loss',label:'Open, losing money'};
+}
+function run(choices){
+  const s=JSON.parse(JSON.stringify(START));
+  for(let i=0;i<STEPS.length;i++){
+    const st=STEPS[i];advance(s,st.month);if(s.closed)break;
+    if(st.event)st.event.fx(s);
+    const o=st.opts.find(o=>o.k===choices[i]);o.fx(s);
+    s.rep=clamp(s.rep,0,100);s.morale=clamp(s.morale,0,100);
+  }
+  advance(s,END);return s;
+}
+if(typeof module!=='undefined'&&module.exports)module.exports={STEPS,START,run,verdict,advance,receivables,clamp,END};
+
+const $=id=>document.getElementById(id);
+const clone=o=>JSON.parse(JSON.stringify(o));
+const N=v=>(v<-0.05?'−':'')+'₦'+Math.abs(Math.round(v*10)/10).toFixed(1)+'m';
+const LET='ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+const CAST=[
+ ['Dr Kunle, the Showman','Marble lobby, big launch','Closed, Ep 4','closed'],
+ ['Dr Ngozi, the Penny-Pincher','Cheapest equipment, thin staff','Closed, Ep 6','closed'],
+ ['Dr Ibrahim, the Yes-Man','Every HMO that calls','A closed Ep 8, B break-even','even'],
+ ['Dr Chidi, the Remote Founder','Builds from the UK through a manager','Closed, Ep 8','closed'],
+ ['Dr Amaka, the Operator','Six months of cash, slow growth','A profit, B break-even','profit'],
+ ['The Partnership','Four classmates, nothing written down','A break-even, B closed Ep 7','even'],
+ ['Dr Segun, the Loan Founder','High-interest loan from day one','Open, losing money','loss'],
+ ['Dr Fatima, the Specialist','Built around one star surgeon','Open, losing money','loss'],
+ ['Dr Ebuka, Tech-First','Software before basics','Break-even','even'],
+ ['Dr Funmi, the Family Business','Relatives run admin, opens early','Closed, Ep 2','closed'],
+ ['Dr Musa, Small-to-Big','Clinic first, beds later','Profit','profit'],
+ ['Dr Tari, Diagnostics-First','Lab and scans first','Profit','profit']];
+const KC={profit:'var(--good)',even:'var(--teal)',loss:'var(--warn)',closed:'var(--bad)'};
+$('cast').innerHTML=CAST.map(c=>`<tr><td><span class="dot" style="background:${KC[c[3]]}"></span>${c[0]}</td><td>${c[1]}</td><td>${c[2]}</td></tr>`).join('');
+
+let tls=[],cur=null;
+
+function fresh(){
+  const t={name:LET.at(tls.length)||'Z',choices:[],snaps:[],s:clone(START),step:0,phase:'decide',from:null};
+  tls.push(t);cur=t;enter();
+}
+function enter(){
+  const s=cur.s,st=STEPS.at(cur.step);
+  advance(s,st.month);
+  if(s.closed){cur.phase='end';return render()}
+  if(st.event)st.event.fx(s);
+  cur.snaps[cur.step]=clone(s);cur.phase='decide';render();
+}
+function choose(k){
+  const s=cur.s,st=STEPS.at(cur.step),o=st.opts.find(x=>x.k===k);
+  cur.choices[cur.step]=k;cur.choices.length=cur.step+1;
+  cur.mark={log:s.log.length,notes:(s.notes||[]).length};
+  o.fx(s);s.rep=clamp(s.rep,0,100);s.morale=clamp(s.morale,0,100);s.comp=clamp(s.comp,0,100);
+  const nx=STEPS.at(cur.step+1);
+  advance(s,cur.step+1<STEPS.length?nx.month:END);
+  cur.phase=cur.step+1<STEPS.length&&!s.closed?'result':'end';
+  cur.picked=o;render();
+}
+function next(){cur.step+=1;enter()}
+function branch(t,i){
+  const n={name:LET.at(tls.length)||'Z',choices:t.choices.slice(0,i),snaps:t.snaps.slice(0,i+1).map(clone),s:clone(t.snaps.at(i)),step:i,phase:'decide',from:t.name+' at decision '+(i+1)};
+  tls.push(n);cur=n;render();scrollTo({top:0,behavior:'smooth'});
+}
+function hue(v){return v>=60?'var(--good)':v>=35?'var(--warn)':'var(--bad)'}
+
+function pic(s){
+  const m=s.month,open=m>=s.openAt&&m>s.sealedUntil&&!s.closed,sealed=m>=2&&m<=s.sealedUntil;
+  const beds=s.beds,cols=beds/2,lit=open?Math.round(beds*s.occ/100):0;
+  const bx=70,bw=220,gap=bw/cols;let w='';
+  for(let r=0;r<2;r++)for(let c=0;c<cols;c++){const i=r*cols+c;const x=bx+gap*c+gap/2-8,y=82+r*34;
+    w+=`<rect x="${x}" y="${y}" width="16" height="20" rx="2" style="fill:${i<lit?'#ffd166':'var(--teal2)'};stroke:var(--line)"/>`}
+  const flood=m>=10&&m<=11&&!s.closed;
+  const temp=s.tempBeds&&m<=s.tempUntil&&!s.closed;
+  const gen=m>=5&&!s.solar&&!s.closed;
+  return `<svg viewBox="0 0 360 220" role="img" aria-label="Your hospital, month ${m}">
+<rect width="360" height="220" style="fill:light-dark(#e4f2ef,#10302d)"/>
+<circle cx="318" cy="34" r="16" fill="${flood?'#9fb4b8':'#ffc94a'}"/>
+${flood?'<g fill="#7f9aa0"><ellipse cx="120" cy="26" rx="44" ry="13"/><ellipse cx="240" cy="22" rx="52" ry="14"/></g>':''}
+<rect y="190" width="360" height="30" style="fill:light-dark(#b9d3cc,#1d3a36)"/>
+<g opacity="${s.closed?0.45:1}">
+<rect x="${bx}" y="62" width="${bw}" height="128" rx="4" stroke-width="2" style="fill:light-dark(#ffffff,#d8e6e3);stroke:var(--teal)"/>
+<rect x="${bx-6}" y="56" width="${bw+12}" height="8" rx="2" style="fill:var(--teal)"/>
+${s.solar?`<g fill="#1f3b63" stroke="#8fb3e0" stroke-width="1"><path d="M96 56l10-14h40l-10 14z"/><path d="M152 56l10-14h40l-10 14z"/><path d="M208 56l10-14h40l-10 14z"/></g>`:''}
+<rect x="164" y="${s.solar?14:26}" width="32" height="28" rx="4" fill="#fff" stroke-width="2" style="stroke:var(--teal)"/>
+<path d="M176 ${s.solar?18:30}h8v8h8v8h-8v8h-8v-8h-8v-8h8z" fill="#ff5a3c"/>
+${w}
+<rect x="162" y="148" width="36" height="42" rx="3" style="fill:var(--teal)"/>
+<rect x="179" y="148" width="2" height="42" style="fill:light-dark(#ffffff,#d8e6e3)"/>
+</g>
+${m<s.openAt&&!s.closed?'<g><rect x="118" y="160" width="124" height="22" rx="4" fill="#ff5a3c"/><text x="180" y="175" text-anchor="middle" font-size="12" font-weight="700" fill="#fff" font-family="Inter">OPENING SOON</text></g>':''}
+${sealed?'<g><path d="M150 146l60 46M210 146l-60 46" stroke="#c93a2a" stroke-width="6"/><rect x="138" y="128" width="84" height="18" rx="3" fill="#c93a2a"/><text x="180" y="141" text-anchor="middle" font-size="11" font-weight="700" fill="#fff" font-family="Inter">SEALED</text></g>':''}
+${gen?'<g><rect x="304" y="168" width="34" height="22" rx="3" fill="#56656a"/><circle cx="330" cy="158" r="5" fill="#9aa5a8" opacity=".7"/><circle cx="336" cy="146" r="7" fill="#9aa5a8" opacity=".5"/><circle cx="344" cy="132" r="9" fill="#9aa5a8" opacity=".35"/></g>':''}
+${temp?'<g><path d="M12 190l22-36 22 36z" fill="#fff" stroke-width="2" style="stroke:var(--teal)"/><path d="M31 176h6M34 173v6" stroke="#ff5a3c" stroke-width="2.5"/></g>':''}
+${flood?'<rect y="180" width="360" height="40" fill="#4a90c2" opacity=".75"/>':''}
+${s.closed?'<g><rect x="110" y="96" width="140" height="40" rx="6" fill="#c93a2a"/><text x="180" y="122" text-anchor="middle" font-size="18" font-weight="700" fill="#fff" font-family="Sora,Inter">CLOSED</text></g>':''}
+</svg>`;
+}
+
+function dash(){
+  const s=cur.s;
+  $('pic').innerHTML=pic(s);
+  $('month').textContent='Month '+s.month+' of 12';
+  $('tl').textContent='Timeline '+cur.name;
+  $('cash').innerHTML='<small>Cash in the bank</small>'+N(s.cash);
+  $('cash').style.color=s.cash<0?'var(--bad)':'';
+  const ms=[['Occupancy',s.occ,'%'],['Reputation',s.rep,''],['Staff morale',s.morale,''],['Compliance',s.comp,'']];
+  $('meters').innerHTML=ms.map(x=>`<div class="m"><label>${x[0]}<b>${Math.round(x[1])}${x[2]}</b></label><div class="bar"><i style="width:${clamp(x[1],0,100)}%;background:${hue(x[1])}"></i></div></div>`).join('');
+  const r=receivables(s);
+  $('owed').innerHTML=`<span>HMOs owe you <b>${N(r)}</b></span><span>Loans <b>${N(s.debt)}</b></span><span>Running cost <b>${N(s.fixed+s.interest)}/month</b></span>`;
+  const open=tls.filter(t=>!t.s.closed).length;
+  $('score').innerHTML=`Your timelines still open: <b>${open} of ${tls.length}</b>`;
+}
+
+function render(){
+  dash();
+  const s=cur.s,c=$('card');
+  if(cur.phase==='decide'){
+    const st=STEPS.at(cur.step);
+    c.innerHTML=`<div class="ep">Decision ${cur.step+1} of ${STEPS.length} · Episode ${st.ep}${cur.from?' · branched from '+cur.from:''}</div>
+<h2>${st.title}</h2>
+${st.event?`<div class="event"><b>Event: ${st.event.name}</b>${st.event.text}</div>`:''}
+<p>${st.text}</p>
+<div class="opts">${st.opts.map(o=>`<button class="opt" data-k="${o.k}"><b>${o.label}</b><span>${o.sub}</span><em>Like ${o.who}</em></button>`).join('')}</div>`;
+    c.querySelectorAll('.opt').forEach(b=>b.onclick=()=>choose(b.dataset.k));
+  }else if(cur.phase==='result'){
+    const L=s.log.slice(cur.mark.log),nt=(s.notes||[]).slice(cur.mark.notes);
+    c.innerHTML=`<div class="ep">You chose: ${cur.picked.label}</div>
+<h2>What happened next</h2>
+<ul class="log">${nt.map(n=>`<li class="note">${n}</li>`).join('')}${L.map(x=>`<li>Month ${x.m}: ${x.rev?'income '+N(x.rev)+', ':'not yet open, '}costs ${N(x.cost)}, cash ${N(x.cash)}${x.rev?', beds '+x.occ+'% full':''}</li>`).join('')}</ul>
+<button class="go" id="nx">Next decision</button>`;
+    $('nx').onclick=next;
+  }else{
+    const v=verdict(s),r=receivables(s),net=s.cash+r-s.debt;
+    const tally={};cur.choices.forEach((k,i)=>{const o=STEPS.at(i).opts.find(x=>x.k===k);const w=o.who.replace(/ [AB]$/,'');tally[w]=(tally[w]||0)+1});
+    const like=Object.entries(tally).sort((a,b)=>b[1]-a[1]).at(0);
+    const L=cur.mark?s.log.slice(cur.mark.log):[],NT=cur.mark?(s.notes||[]).slice(cur.mark.notes):[];
+    c.innerHTML=`<div class="ep">Timeline ${cur.name} · ${s.closed?'the timeline ends':'end of the year'}</div>
+<div class="verdict k-${v.k}">${v.label}</div>
+<p>${s.closed?'Your hospital '+s.why+'.':'Year-one operating result: <b>'+N(s.profit)+'</b>. Net position (cash plus money owed, minus loans): <b>'+N(net)+'</b>.'}${like?' You played most like '+like[0]+'.':''}</p>
+${L.length?`<ul class="log">${NT.map(n=>`<li class="note">${n}</li>`).join('')}${L.map(x=>`<li>Month ${x.m}: ${x.rev?'income '+N(x.rev)+', ':''}costs ${N(x.cost)}, cash ${N(x.cash)}</li>`).join('')}</ul>`:''}
+<h3>Your path. Branch from any decision to try the other road.</h3>
+<ul class="path">${cur.choices.map((k,i)=>{const st=STEPS.at(i),o=st.opts.find(x=>x.k===k);return `<li><span><b>${i+1}. ${st.title}</b>${o.label}</span><button class="ghost" data-i="${i}">Branch here</button></li>`}).join('')}</ul>
+<div class="row"><button class="go" id="again">Start a fresh timeline</button></div>`;
+    c.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>branch(cur,+b.dataset.i));
+    $('again').onclick=()=>{fresh();scrollTo({top:0,behavior:'smooth'})};
+  }
+  board();
+}
+
+function board(){
+  $('tls').innerHTML=tls.map(t=>{const s=t.s,done=t.phase==='end',v=verdict(s);
+    const mx=Math.max(1,...s.log.map(x=>Math.abs(x.cash)));
+    return `<div class="tl${t===cur?' cur':''}"><h3>Timeline ${t.name}</h3>
+<div class="v k-${done?v.k:'even'}">${done?v.label:'In progress, month '+s.month}</div>
+<small>${t.from?'Branched from '+t.from:'First timeline'}</small>
+<small>Cash now ${N(s.cash)}</small>
+<div class="spark">${s.log.map(x=>`<i class="${x.cash<0?'neg':''}" style="height:${Math.max(4,Math.abs(x.cash)/mx*100)}%"></i>`).join('')}</div>
+${t===cur?'':`<button class="ghost" data-t="${t.name}" style="margin-top:8px;width:100%">Open this timeline</button>`}</div>`}).join('');
+  $('tls').querySelectorAll('[data-t]').forEach(b=>b.onclick=()=>{cur=tls.find(t=>t.name===b.dataset.t);render();scrollTo({top:0,behavior:'smooth'})});
+}
+
+fresh();
+}</script>
+</body></html>
